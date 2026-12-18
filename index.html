@@ -40,7 +40,7 @@ a{color:inherit;text-decoration:none}
 </style>
 <nav class="nav"><div class="nav-in">
   <a href="#top"><b>Image Synthesizer</b></a>
-  <a class="l mono" href="#turn">Device</a><a class="l mono" href="#rings">Rings</a><a class="l mono" href="#keys">Keys</a><a class="l mono" href="#dock">Dock</a><a class="l mono" href="#room">Room</a>
+  <a class="l mono" href="#film">Film</a><a class="l mono" href="#turn">Device</a><a class="l mono" href="#rings">Rings</a><a class="l mono" href="#keys">Keys</a><a class="l mono" href="#dock">Dock</a><a class="l mono" href="#room">Room</a>
   <a class="cta mono" href="#room">Try it</a>
 </div></nav>
 
@@ -72,6 +72,33 @@ h1 span{color:#8a8e9a}
   </div>
   <img class="hero-dev" src="frames/f03.webp" alt="The Image Synthesizer">
 </header>
+<style>
+#film{position:relative;overflow:hidden;padding:clamp(70px,10vw,130px) 0;background:linear-gradient(160deg,#f2f3f6,#d6d9e2)}
+#film .wrap{display:flex;flex-direction:column;gap:clamp(26px,4vw,44px)}
+#film .head{display:flex;flex-direction:column;gap:12px;max-width:640px}
+#film h2{font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:-.04em;font-weight:700}
+#film h2 span{color:#8a8e9a}
+.vid{position:relative;border-radius:32px;overflow:hidden;background:#0b0b0e;border:1px solid var(--edge);box-shadow:0 30px 70px rgba(70,80,115,.28),inset 0 1px 1px #fff;aspect-ratio:16/9}
+.vid video{display:block;width:100%;height:100%;object-fit:cover;background:#0b0b0e}
+.vid .play{position:absolute;inset:0;display:grid;place-items:center;border:0;cursor:pointer;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.22));transition:opacity .35s}
+.vid .play span{display:flex;align-items:center;gap:12px;padding:16px 28px 16px 20px;border-radius:999px;color:#fff;font-weight:600;font-size:17px;background:linear-gradient(135deg,#ff7a3d,#ff5b1a);border:1px solid rgba(255,255,255,.55);box-shadow:0 14px 30px rgba(255,91,26,.4),inset 0 1px 1px rgba(255,255,255,.6);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.vid .play:hover span{transform:scale(1.05)}
+.vid .play svg{width:22px;height:22px;fill:#fff}
+.vid.on .play{opacity:0;pointer-events:none}
+@media (max-width:760px){.vid{border-radius:22px}}
+</style>
+<section id="film" aria-label="The Image Synthesizer trailer"><div class="wrap">
+  <div class="head rv"><span class="pill mono" style="align-self:flex-start">Trailer · 0:26</span><h2>See it in use. <span>Sound on.</span></h2></div>
+  <div class="vid rv" id="vid"><video id="vf" src="media/trailer.mp4" poster="media/trailer-poster.webp" preload="metadata" playsinline controls controlslist="nodownload" aria-label="Trailer: the Image Synthesizer controller and dock, with the render on a floating screen changing as the rings are turned"></video>
+    <button class="play" id="vplay" type="button" aria-label="Play the trailer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play the trailer</span></button></div>
+</div></section>
+<script>
+(function(){var v=document.getElementById('vf'),b=document.getElementById('vplay'),box=document.getElementById('vid');if(!v||!b)return;
+b.addEventListener('click',function(){box.classList.add('on');try{v.play()}catch(e){}});
+v.addEventListener('pause',function(){if(v.ended||v.currentTime===0)box.classList.remove('on')});
+v.addEventListener('ended',function(){box.classList.remove('on')});})();
+</script>
+
 
 <style>
 #turn{position:relative;height:620svh;background:linear-gradient(160deg,#1a1b21,#060608)}
