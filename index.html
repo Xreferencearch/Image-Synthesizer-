@@ -38,9 +38,74 @@ a{color:inherit;text-decoration:none}
 .rv{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
 .rv.in{opacity:1;transform:none}
 </style>
+<style>
+html.intro,html.intro body{overflow:hidden;height:100%}
+#intro{position:relative;height:100svh;background:#0b0b0e;overflow:hidden;z-index:60}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0b0b0e}
+#intro .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 70%,rgba(0,0,0,.45))}
+#intro .bar{position:absolute;left:0;right:0;bottom:0;padding:0 clamp(20px,4vw,48px) clamp(22px,4vw,40px);display:flex;align-items:center;gap:14px;color:#fff;z-index:2}
+#intro .bar .mono{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin-right:auto}
+#intro .name{position:absolute;left:clamp(20px,4vw,48px);top:clamp(22px,4vw,40px);z-index:2;color:#fff;font-weight:700;letter-spacing:-.02em;font-size:18px}
+.ib{appearance:none;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:11px 18px;border-radius:999px;cursor:pointer;transition:background .25s,transform .25s}
+.ib:hover{background:rgba(255,255,255,.26);transform:translateY(-1px)}
+.ib.or{background:linear-gradient(135deg,#ff7a3d,#ff5b1a);border-color:rgba(255,255,255,.55)}
+#intro .prog{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--or);z-index:3}
+#intro .big{position:absolute;inset:0;display:none;place-items:center;z-index:2;border:0;background:rgba(0,0,0,.25);cursor:pointer}
+#intro.need .big{display:grid}
+#intro .big span{display:flex;align-items:center;gap:12px;padding:18px 30px 18px 22px;border-radius:999px;color:#fff;font-weight:600;font-size:18px;background:linear-gradient(135deg,#ff7a3d,#ff5b1a);border:1px solid rgba(255,255,255,.55);box-shadow:0 14px 30px rgba(255,91,26,.4)}
+#intro .big svg{width:22px;height:22px;fill:#fff}
+.nav{transition:opacity .5s,transform .5s}
+html.intro .nav{opacity:0;pointer-events:none;transform:translateY(-12px)}
+</style>
+<section id="intro" aria-label="Opening trailer">
+  <video id="iv" src="media/trailer.mp4" poster="media/trailer-poster.webp" playsinline preload="auto" aria-label="Trailer: the Image Synthesizer controller and dock, with the render on a floating screen changing as the rings are turned"></video>
+  <div class="shade"></div>
+  <div class="name">Image Synthesizer</div>
+  <button class="big" id="ibig" type="button" aria-label="Play the trailer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play the trailer</span></button>
+  <div class="bar"><span class="mono" id="ihint">Trailer · 0:26</span><button class="ib" id="isnd" type="button" hidden>Sound on</button><button class="ib or" id="iskip" type="button">Skip to the site</button></div>
+  <div class="prog" id="iprog"></div>
+</section>
+<script>
+(function(){
+var root=document.documentElement,sec=document.getElementById('intro'),v=document.getElementById('iv'),
+ skip=document.getElementById('iskip'),snd=document.getElementById('isnd'),big=document.getElementById('ibig'),prog=document.getElementById('iprog'),done=false;
+if(!sec||!v)return;
+try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
+window.scrollTo(0,0);
+root.classList.add('intro');
+function finish(){
+  if(done)return;done=true;
+  try{v.pause()}catch(e){}
+  root.classList.remove('intro');sec.classList.remove('need');
+  var t=document.getElementById('top');
+  window.scrollTo(0,0);
+  requestAnimationFrame(function(){if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+}
+function reduced(){return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}
+function start(){
+  v.muted=false;
+  var p=v.play();
+  if(p&&p.catch)p.catch(function(){
+    v.muted=true;
+    var q=v.play();
+    if(q&&q.catch)q.catch(function(){sec.classList.add('need')});
+  });
+}
+v.addEventListener('playing',function(){sec.classList.remove('need');snd.hidden=!v.muted;});
+v.addEventListener('volumechange',function(){snd.hidden=!v.muted});
+v.addEventListener('timeupdate',function(){if(v.duration)prog.style.width=(v.currentTime/v.duration*100)+'%'});
+v.addEventListener('ended',finish);
+v.addEventListener('error',finish);
+skip.addEventListener('click',finish);
+snd.addEventListener('click',function(){v.muted=false;snd.hidden=true;});
+big.addEventListener('click',function(){v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play()});});
+document.addEventListener('keydown',function(e){if(!done&&(e.key==='Escape'||e.key==='Enter'&&e.target===document.body))finish()});
+if(reduced()){finish();}else{start();}
+})();
+</script>
 <nav class="nav"><div class="nav-in">
   <a href="#top"><b>Image Synthesizer</b></a>
-  <a class="l mono" href="#film">Film</a><a class="l mono" href="#turn">Device</a><a class="l mono" href="#rings">Rings</a><a class="l mono" href="#keys">Keys</a><a class="l mono" href="#dock">Dock</a><a class="l mono" href="#room">Room</a>
+  <a class="l mono" href="#turn">Device</a><a class="l mono" href="#rings">Rings</a><a class="l mono" href="#keys">Keys</a><a class="l mono" href="#dock">Dock</a><a class="l mono" href="#room">Room</a>
   <a class="cta mono" href="#room">Try it</a>
 </div></nav>
 
@@ -72,32 +137,6 @@ h1 span{color:#8a8e9a}
   </div>
   <img class="hero-dev" src="frames/f03.webp" alt="The Image Synthesizer">
 </header>
-<style>
-#film{position:relative;overflow:hidden;padding:clamp(70px,10vw,130px) 0;background:linear-gradient(160deg,#f2f3f6,#d6d9e2)}
-#film .wrap{display:flex;flex-direction:column;gap:clamp(26px,4vw,44px)}
-#film .head{display:flex;flex-direction:column;gap:12px;max-width:640px}
-#film h2{font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:-.04em;font-weight:700}
-#film h2 span{color:#8a8e9a}
-.vid{position:relative;border-radius:32px;overflow:hidden;background:#0b0b0e;border:1px solid var(--edge);box-shadow:0 30px 70px rgba(70,80,115,.28),inset 0 1px 1px #fff;aspect-ratio:16/9}
-.vid video{display:block;width:100%;height:100%;object-fit:cover;background:#0b0b0e}
-.vid .play{position:absolute;inset:0;display:grid;place-items:center;border:0;cursor:pointer;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.22));transition:opacity .35s}
-.vid .play span{display:flex;align-items:center;gap:12px;padding:16px 28px 16px 20px;border-radius:999px;color:#fff;font-weight:600;font-size:17px;background:linear-gradient(135deg,#ff7a3d,#ff5b1a);border:1px solid rgba(255,255,255,.55);box-shadow:0 14px 30px rgba(255,91,26,.4),inset 0 1px 1px rgba(255,255,255,.6);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-.vid .play:hover span{transform:scale(1.05)}
-.vid .play svg{width:22px;height:22px;fill:#fff}
-.vid.on .play{opacity:0;pointer-events:none}
-@media (max-width:760px){.vid{border-radius:22px}}
-</style>
-<section id="film" aria-label="The Image Synthesizer trailer"><div class="wrap">
-  <div class="head rv"><span class="pill mono" style="align-self:flex-start">Trailer · 0:26</span><h2>See it in use. <span>Sound on.</span></h2></div>
-  <div class="vid rv" id="vid"><video id="vf" src="media/trailer.mp4" poster="media/trailer-poster.webp" preload="metadata" playsinline controls controlslist="nodownload" aria-label="Trailer: the Image Synthesizer controller and dock, with the render on a floating screen changing as the rings are turned"></video>
-    <button class="play" id="vplay" type="button" aria-label="Play the trailer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play the trailer</span></button></div>
-</div></section>
-<script>
-(function(){var v=document.getElementById('vf'),b=document.getElementById('vplay'),box=document.getElementById('vid');if(!v||!b)return;
-b.addEventListener('click',function(){box.classList.add('on');try{v.play()}catch(e){}});
-v.addEventListener('pause',function(){if(v.ended||v.currentTime===0)box.classList.remove('on')});
-v.addEventListener('ended',function(){box.classList.remove('on')});})();
-</script>
 
 
 <style>
