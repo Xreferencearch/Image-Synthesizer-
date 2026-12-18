@@ -55,6 +55,11 @@ a{color:inherit;text-decoration:none}
 @keyframes ihalo{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}50%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
 #intro .big{position:absolute;inset:0;display:none;place-items:center;z-index:2;border:0;background:rgba(0,0,0,.25);cursor:pointer}
 #intro.need .big{display:grid}
+#irep{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:3;width:84px;height:84px;opacity:0;pointer-events:none;transition:opacity .6s;background:rgba(255,255,255,.18)}
+#irep.on{opacity:1;pointer-events:auto}
+#irep svg{width:32px;height:32px}
+#intro.fin video{filter:brightness(.55)}
+#intro video{transition:filter .6s}
 #intro .big span{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#ff7a3d,#ff5b1a);border:1px solid rgba(255,255,255,.55);box-shadow:0 14px 30px rgba(255,91,26,.4)}
 #intro .big svg{width:30px;height:30px;fill:#fff;margin-left:4px}
 .nav{transition:opacity .5s,transform .5s}
@@ -64,12 +69,13 @@ html.in-intro .nav{opacity:0;pointer-events:none;transform:translateY(-12px)}
   <video id="iv" src="media/trailer.mp4" poster="media/trailer-poster.webp" playsinline preload="auto" aria-label="Trailer: the Image Synthesizer controller and dock, with the render on a floating screen changing as the rings are turned"></video>
   <button class="big" id="ibig" type="button" aria-label="Play the trailer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
   <button class="ib" id="isnd" type="button" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  <button class="ib" id="irep" type="button" aria-label="Watch the trailer again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5v4h4"/></svg></button>
   <button class="ib" id="iarrow" type="button" aria-label="Scroll to the site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
 </section>
 <script>
 (function(){
 var root=document.documentElement,sec=document.getElementById('intro'),v=document.getElementById('iv'),
- snd=document.getElementById('isnd'),big=document.getElementById('ibig'),arrow=document.getElementById('iarrow'),ended=false,shown=false;
+ snd=document.getElementById('isnd'),big=document.getElementById('ibig'),arrow=document.getElementById('iarrow'),rep=document.getElementById('irep'),ended=false,shown=false;
 if(!sec||!v)return;
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
 window.scrollTo(0,0);
@@ -89,7 +95,8 @@ function sync(){snd.classList.toggle('off',v.muted);snd.setAttribute('aria-label
 v.addEventListener('playing',function(){sec.classList.remove('need');sync()});
 v.addEventListener('volumechange',sync);
 v.addEventListener('timeupdate',function(){if(v.currentTime>=10)showArrow()});
-v.addEventListener('ended',function(){ended=true;showArrow()});
+v.addEventListener('ended',function(){ended=true;showArrow();rep.classList.add('on');sec.classList.add('fin')});
+rep.addEventListener('click',function(){ended=false;rep.classList.remove('on');sec.classList.remove('fin');v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play()})});
 v.addEventListener('error',showArrow);
 snd.addEventListener('click',function(){v.muted=!v.muted;if(v.paused&&!ended){var p=v.play();if(p&&p.catch)p.catch(function(){})}});
 big.addEventListener('click',function(){v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play()});});
