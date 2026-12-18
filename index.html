@@ -43,6 +43,7 @@ a{color:inherit;text-decoration:none}
 #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0b0b0e}
 .ib{appearance:none;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;cursor:pointer;transition:background .25s,transform .25s}
 .ib[hidden]{display:none}
+#isnd .x{display:none}#isnd.off .x{display:inline}#isnd.off .w{display:none}
 .ib:hover{background:rgba(255,255,255,.26);transform:scale(1.06)}
 .ib svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #isnd{position:absolute;right:clamp(18px,3vw,36px);bottom:clamp(18px,3vw,36px);z-index:2}
@@ -62,7 +63,7 @@ html.in-intro .nav{opacity:0;pointer-events:none;transform:translateY(-12px)}
 <section id="intro" aria-label="Opening trailer">
   <video id="iv" src="media/trailer.mp4" poster="media/trailer-poster.webp" playsinline preload="auto" aria-label="Trailer: the Image Synthesizer controller and dock, with the render on a floating screen changing as the rings are turned"></video>
   <button class="big" id="ibig" type="button" aria-label="Play the trailer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
-  <button class="ib" id="isnd" type="button" aria-label="Turn sound on" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg></button>
+  <button class="ib" id="isnd" type="button" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <button class="ib" id="iarrow" type="button" aria-label="Scroll to the site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
 </section>
 <script>
@@ -84,12 +85,13 @@ function start(){
     if(q&&q.catch)q.catch(function(){sec.classList.add('need')});
   });
 }
-v.addEventListener('playing',function(){sec.classList.remove('need');snd.hidden=!v.muted;});
-v.addEventListener('volumechange',function(){snd.hidden=!v.muted});
+function sync(){snd.classList.toggle('off',v.muted);snd.setAttribute('aria-label',v.muted?'Turn sound on':'Turn sound off')}
+v.addEventListener('playing',function(){sec.classList.remove('need');sync()});
+v.addEventListener('volumechange',sync);
 v.addEventListener('timeupdate',function(){if(v.currentTime>=10)showArrow()});
 v.addEventListener('ended',function(){ended=true;showArrow()});
 v.addEventListener('error',showArrow);
-snd.addEventListener('click',function(){v.muted=false;snd.hidden=true;});
+snd.addEventListener('click',function(){v.muted=!v.muted;if(v.paused&&!ended){var p=v.play();if(p&&p.catch)p.catch(function(){})}});
 big.addEventListener('click',function(){v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play()});});
 arrow.addEventListener('click',toSite);
 if('IntersectionObserver' in window){
